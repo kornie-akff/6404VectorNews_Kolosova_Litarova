@@ -3,7 +3,7 @@ package recommendation;
 
 service RecommendationService {
   // На вход подаем лайки, на выходе — рекомендации
-  rpc GetRecommendedArticles (RecommendationRequest) returns (RecommendationResponse);
+  rpc GetRecommendedArticles (RecommendationRequest) returns (stream RecommendedArticle);
 }
 
 message Like {
@@ -20,8 +20,4 @@ message RecommendationRequest {
 message RecommendedArticle {
   int32 article_id = 1;
   int32 score = 2;
-}
-
-message RecommendationResponse {
-  repeated RecommendedArticle articles = 1;
 }

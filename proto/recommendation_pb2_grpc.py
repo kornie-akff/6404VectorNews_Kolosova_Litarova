@@ -34,10 +34,10 @@ class RecommendationServiceStub:
         Args:
             channel: A grpc.Channel.
         """
-        self.GetRecommendedArticles = channel.unary_unary(
+        self.GetRecommendedArticles = channel.unary_stream(
                 '/recommendation.RecommendationService/GetRecommendedArticles',
                 request_serializer=proto_dot_recommendation__pb2.RecommendationRequest.SerializeToString,
-                response_deserializer=proto_dot_recommendation__pb2.RecommendationResponse.FromString,
+                response_deserializer=proto_dot_recommendation__pb2.RecommendedArticle.FromString,
                 _registered_method=True)
 
 
@@ -54,10 +54,10 @@ class RecommendationServiceServicer:
 
 def add_RecommendationServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
-            'GetRecommendedArticles': grpc.unary_unary_rpc_method_handler(
+            'GetRecommendedArticles': grpc.unary_stream_rpc_method_handler(
                     servicer.GetRecommendedArticles,
                     request_deserializer=proto_dot_recommendation__pb2.RecommendationRequest.FromString,
-                    response_serializer=proto_dot_recommendation__pb2.RecommendationResponse.SerializeToString,
+                    response_serializer=proto_dot_recommendation__pb2.RecommendedArticle.SerializeToString,
             ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
@@ -81,12 +81,12 @@ class RecommendationService:
             wait_for_ready=None,
             timeout=None,
             metadata=None):
-        return grpc.experimental.unary_unary(
+        return grpc.experimental.unary_stream(
             request,
             target,
             '/recommendation.RecommendationService/GetRecommendedArticles',
             proto_dot_recommendation__pb2.RecommendationRequest.SerializeToString,
-            proto_dot_recommendation__pb2.RecommendationResponse.FromString,
+            proto_dot_recommendation__pb2.RecommendedArticle.FromString,
             options,
             channel_credentials,
             insecure,

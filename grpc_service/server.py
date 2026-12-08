@@ -29,14 +29,9 @@ class RecommendationServicer(pb2_grpc.RecommendationServiceServicer):
                 scores[like.article_id] = scores.get(like.article_id, 0) + 1
 
         sorted_scores = sorted(scores.items(), key=lambda x: x[1], reverse=True)[:5]
-        
-        results = [
-            pb2.RecommendedArticle(article_id=art_id, score=score)
-            for art_id, score in sorted_scores
-        ]
-        
-        print(f"[gRPC] Вычислено {len(results)} рекомендаций для {request.target_article_id}")
-        return pb2.RecommendationResponse(articles=results)
+
+        for art_id, score in sorted_scores:
+            yield pb2.RecommendedArticle(article_id=art_id, score=score)
 
 def serve():
     server = grpc.server(futures.ThreadPoolExecutor(max_workers=10))
