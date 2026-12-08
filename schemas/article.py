@@ -8,11 +8,12 @@ class ArticleBase(BaseModel):
     content: str
 
 class ArticleCreate(ArticleBase):
-    pass
+    tag_ids: List[int] = Field(default_factory=list)
 
 class ArticleUpdate(BaseModel):
     article_title: str | None = None
     content: str | None = None
+    tag_ids: List[int] | None = None
 
 class ArticleOut(ArticleBase):
     article_id: int

@@ -58,7 +58,7 @@ def get_article(
         similar_articles=similar_with_titles,
     )
 
-@router.post("/", response_model=schemas.ArticleOut, status_code=201)
+@router.post("/", response_model=schemas.ArticleDetailOut, status_code=201)
 def create_article(data: schemas.ArticleCreate, db: Session = Depends(get_db), admin = Depends(require_admin)):
     try:
         return crud.create_article(db, data.article_title, data.content, author_id=admin.user_id)
