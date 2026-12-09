@@ -1,7 +1,7 @@
 import aio_pika
 import json
 from db.connect import SessionLocal
-from db.models import TagSubscription
+from db.crud import m2m_relationships
 from db.models.associations import article_tags
 
 RABBITMQ_URL = "amqp://guest:guest@localhost/"
@@ -21,33 +21,39 @@ async def start_consumer(active_connections: dict):
 
             db = SessionLocal()
             try:
-                # Ищем теги статьи
-                tag_ids = [row.tag_id for row in db.query(article_tags.c.tag_id).filter(
-                    article_tags.c.article_id == article_id).all()]
-                if not tag_ids:
+                recipients_map = m2m_relationships.get_notification_recipients_for_article(db, article_id)
+
+                if not recipients_map:
+                    print(f"[Consumer] Нет подписчиков для статьи {article_id}")
                     return
 
-                # Ищем подписчиков
-                subs = db.query(TagSubscription).filter(
-                    TagSubscription.tag_id.in_(tag_ids),
-                    TagSubscription.is_notification_on == True
-                ).all()
+                unique_user_ids = set()
+                for tag_id, users in recipients_map.items():
+                    for user in users:
+                        unique_user_ids.add(user.user_id)
 
-                # тправляем WebSocket-уведомления
-                for sub in subs:
-                    if sub.user_id in active_connections:
-                        for ws in active_connections[sub.user_id]:
+                # Отправляем уведомления
+                sent_count = 0
+                for user_id in unique_user_ids:
+                    if user_id in active_connections:
+                        for ws in active_connections[user_id]:
                             try:
                                 await ws.send_json({
                                     "type": "new_article",
                                     "article_id": article_id,
                                     "message": "Новая статья по вашей подписке!"
                                 })
-                            except Exception:
-                                pass
+                                sent_count += 1
+                            except Exception as e:
+                                print(f"[Consumer] Ошибка отправки WebSocket: {e}")
+                
+                print(f"[Consumer] Уведомления отправлены {sent_count} онлайн-подключениям.")
+
+            except Exception as e:
+                print(f"[Consumer] Ошибка обработки сообщения: {e}")
             finally:
                 db.close()
 
     await queue.consume(on_message)
-    print("[Consumer] Начал слушать очередь.")
+    print("[Consumer] Начат прием сообщений из RabbitMQ.")
     return connection
