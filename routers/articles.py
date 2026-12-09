@@ -5,9 +5,7 @@ from db import crud
 from db.models.associations import likes
 from dependencies import get_current_user, require_admin
 import schemas
-
-import aio_pika
-import json
+from notification_service.producer import publish_article_event
 
 from dependencies import get_recommender
 
@@ -67,18 +65,10 @@ async def create_article(data: schemas.ArticleCreate, db: Session = Depends(get_
         article = crud.create_article(db, data.article_title, data.content, author_id=admin.user_id, tag_ids=data.tag_ids)
 
         # Отправка события в RabbitMQ
-        try:
-            connection = await aio_pika.connect_robust("amqp://guest:guest@localhost/")
-            async with connection:
-                channel = await connection.channel()
-                await channel.default_exchange.publish(
-                    aio_pika.Message(body=json.dumps({"article_id": article.article_id}).encode()),
-                    routing_key="article_events",
-                )
-        except Exception as e:
-            print(f"[API] Ошибка отправки в RabbitMQ: {e}")
-
+        await publish_article_event(article.article_id)
+        
         return article
+
     except LookupError as e:
         raise HTTPException(404, str(e))
     except PermissionError as e:
