@@ -4,11 +4,11 @@ VectorNews{% endblock %} {% block content %}
 
 <h1>{{ article.article_title }}</h1>
 
-<p>Дата публикации: {{ article.created_time }}</p>
+<p class="article-date">Дата публикации: {{ article.created_time }}</p>
 
 <hr />
 
-<div>{{ article.content }}</div>
+<div class="article-content">{{ article.content }}</div>
 
 <h2>Теги</h2>
 
