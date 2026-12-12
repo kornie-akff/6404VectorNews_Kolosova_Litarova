@@ -15,14 +15,22 @@ templates = Jinja2Templates(directory="api_service/templates")
 
 
 @router.get("/", response_class=HTMLResponse)
-def web_home(request: Request, db: Session = Depends(get_db)):
+def web_home(
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_web_user)
+):
     articles = crud.get_all_articles(db)
 
     return templates.TemplateResponse(
         request=request,
         name="index.html",
         context={
-            "articles": articles
+            "articles": articles,
+            "is_admin": (
+                current_user is not None
+                and current_user.role.role_name == "admin"
+            )
         }
     )
 

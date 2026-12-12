@@ -8,6 +8,15 @@
   <body>
     <h1>VectorNews – новостной портал</h1>
     <div><a href="/web/profile">Мой профиль</a></div>
+
+    {% if is_admin %}
+    <div>
+      <a href="/web/articles/create">
+        <button type="button">Создать статью</button>
+      </a>
+    </div>
+    {% endif %}
+
     <h2>Последние статьи</h2>
 
     {% if articles %} {% for article in articles %}
@@ -21,6 +30,7 @@
     <p>Статей пока нет.</p>
     {% endif %}
   </body>
+
   <div>
     <a href="/web/logout">Выйти из аккаунта</a>
   </div>
