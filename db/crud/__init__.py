@@ -35,7 +35,7 @@ from db.crud.tag import (
     delete_tag,
 )
 from db.crud.m2m_relationships import (
-    add_tag_to_article,
+    add_tags_to_article,
     remove_tag_from_article,
     get_article_tags,
     get_articles_by_tag,
@@ -63,7 +63,7 @@ __all__ = [
     # tag
     "create_tag", "get_tag_by_id", "get_all_tags", "update_tag", "delete_tag",
     # m2m
-    "add_tag_to_article", "remove_tag_from_article", "get_article_tags",
+    "add_tags_to_article", "remove_tag_from_article", "get_article_tags",
     "get_articles_by_tag", "like_article", "unlike_article", "get_article_likes",
     "get_user_likes", "subscribe_to_tag", "unsubscribe_from_tag",
     "get_user_subscriptions", "get_tag_subscriptions", "set_notification",

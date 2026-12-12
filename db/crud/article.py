@@ -3,8 +3,9 @@ from db.crud.user import get_user_by_id
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy import select
+from db.crud import m2m_relationships
 
-def create_article(session: Session, article_title: str, content: str, author_id: int) -> Article:
+def create_article(session: Session, article_title: str, content: str, author_id: int, tag_ids: list[int] = []) -> Article:
     """ Создание новой статьи админом """
     author = get_user_by_id(session, author_id)
     if author.role.role_name != "admin":
@@ -12,8 +13,12 @@ def create_article(session: Session, article_title: str, content: str, author_id
     try:
         new_article = Article(article_title=article_title, content=content, author_id=author_id)
         session.add(new_article)
-        session.commit()
-        session.refresh(new_article) # получаем article_id
+        session.flush()
+        if tag_ids:
+            m2m_relationships.add_tags_to_article(session, new_article.article_id, tag_ids)
+        else:
+            session.commit() # Если тегов нет, коммитим просто так
+        session.refresh(new_article)
         return new_article
     except IntegrityError:
         session.rollback()

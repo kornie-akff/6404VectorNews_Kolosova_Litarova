@@ -5,6 +5,7 @@ from db import crud
 from db.models.associations import likes
 from dependencies import get_current_user, require_admin
 import schemas
+from notification_service.producer import publish_article_event
 
 from dependencies import get_recommender
 
@@ -58,10 +59,16 @@ def get_article(
         similar_articles=similar_with_titles,
     )
 
-@router.post("/", response_model=schemas.ArticleOut, status_code=201)
-def create_article(data: schemas.ArticleCreate, db: Session = Depends(get_db), admin = Depends(require_admin)):
+@router.post("/", response_model=schemas.ArticleDetailOut, status_code=201)
+async def create_article(data: schemas.ArticleCreate, db: Session = Depends(get_db), admin = Depends(require_admin)):
     try:
-        return crud.create_article(db, data.article_title, data.content, author_id=admin.user_id)
+        article = crud.create_article(db, data.article_title, data.content, author_id=admin.user_id, tag_ids=data.tag_ids)
+
+        # Отправка события в RabbitMQ
+        await publish_article_event(article.article_id)
+        
+        return article
+
     except LookupError as e:
         raise HTTPException(404, str(e))
     except PermissionError as e:
