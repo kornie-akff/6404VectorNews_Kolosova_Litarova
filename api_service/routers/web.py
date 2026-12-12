@@ -375,3 +375,27 @@ def web_update_notifications(
         raise HTTPException(status_code=404, detail=str(e))
 
     return RedirectResponse("/web/profile", status_code=303)
+
+@router.post("/profile/edit")
+def web_edit_profile(
+    username: str = Form(...),
+    email: str = Form(...),
+    password: str = Form(default=""),
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    try:
+        crud.update_user(
+            db,
+            current_user.user_id,
+            new_username=username,
+            new_email=email,
+            new_password=password if password else None
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    return RedirectResponse(
+        url="/web/profile",
+        status_code=303
+    )

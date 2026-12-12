@@ -9,10 +9,63 @@
 
     <h1>Личный кабинет</h1>
 
-    <h2>Информация о пользователе</h2>
+    <h2>Мой профиль</h2>
 
-    <p>Логин: {{ user.username }}</p>
-    <p>Email: {{ user.email }}</p>
+    <div id="profile-info">
+      <p>Логин: {{ user.username }}</p>
+      <p>Email: {{ user.email }}</p>
+
+      <button type="button" onclick="showEditForm()">
+        Редактировать профиль
+      </button>
+    </div>
+
+    <div id="profile-edit" style="display: none">
+      <form action="/web/profile/edit" method="post">
+        <label>Логин:</label>
+        <br />
+        <input
+          type="text"
+          name="username"
+          value="{{ user.username }}"
+          required
+        />
+
+        <br /><br />
+
+        <label>Email:</label>
+        <br />
+        <input type="email" name="email" value="{{ user.email }}" required />
+
+        <br /><br />
+
+        <label>Новый пароль:</label>
+        <br />
+        <input
+          type="password"
+          name="password"
+          placeholder="Оставьте пустым, если не меняете"
+        />
+
+        <br /><br />
+
+        <button type="submit">Сохранить</button>
+
+        <button type="button" onclick="hideEditForm()">Отмена</button>
+      </form>
+    </div>
+
+    <script>
+      function showEditForm() {
+        document.getElementById("profile-info").style.display = "none";
+        document.getElementById("profile-edit").style.display = "block";
+      }
+
+      function hideEditForm() {
+        document.getElementById("profile-edit").style.display = "none";
+        document.getElementById("profile-info").style.display = "block";
+      }
+    </script>
 
     <h2>Мои подписки</h2>
 
