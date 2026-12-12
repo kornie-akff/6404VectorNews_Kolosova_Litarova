@@ -26,6 +26,20 @@
 
     <hr />
 
+    <div id="likes-section">
+      <p>Лайки: <span id="likes-count">{{ likes_count }}</span></p>
+
+      <form
+        id="like-form"
+        action="/web/articles/{{ article.article_id }}/{{ 'unlike' if is_liked else 'like' }}"
+        method="post"
+      >
+        <button type="submit" id="like-button">
+          {{ 'Убрать лайк' if is_liked else 'Нравится' }}
+        </button>
+      </form>
+    </div>
+
     <h2>Похожие статьи</h2>
 
     {% if similar_articles %} {% for similar in similar_articles %}
@@ -52,5 +66,48 @@
       <button type="submit">Удалить статью</button>
     </form>
     {% endif %}
+
+    <script>
+      document
+        .getElementById("like-form")
+        .addEventListener("submit", async function (event) {
+          event.preventDefault();
+
+          const form = this;
+          const button = document.getElementById("like-button");
+          const count = document.getElementById("likes-count");
+
+          button.disabled = true;
+
+          try {
+            const response = await fetch(form.action, {
+              method: "POST",
+              headers: {
+                "X-Requested-With": "XMLHttpRequest",
+              },
+            });
+
+            if (!response.ok) {
+              throw new Error("Ошибка при изменении лайка");
+            }
+
+            const data = await response.json();
+
+            count.textContent = data.likes_count;
+
+            if (data.is_liked) {
+              form.action = form.action.replace("/like", "/unlike");
+              button.textContent = "Убрать лайк";
+            } else {
+              form.action = form.action.replace("/unlike", "/like");
+              button.textContent = "Нравится";
+            }
+          } catch (error) {
+            alert(error.message);
+          } finally {
+            button.disabled = false;
+          }
+        });
+    </script>
   </body>
 </html>

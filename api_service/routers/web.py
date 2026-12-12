@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Request, Depends, HTTPException, Form, Header
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 from db.security import verify_password
@@ -98,6 +98,8 @@ def web_article_detail(
 ):
     try:
         article = crud.get_article_by_id(db, article_id)
+        is_liked = current_user in article.liked_by
+        likes_count = len(article.liked_by)
     except (ValueError, LookupError) as e:
         raise HTTPException(404, str(e))
 
@@ -135,6 +137,8 @@ def web_article_detail(
         name="article_detail.html",
         context={
             "article": article,
+            "is_liked": is_liked,
+            "likes_count": likes_count,
             "similar_articles": similar_with_titles,
             "is_admin": current_user.role.role_name == "admin"
         }
@@ -397,5 +401,53 @@ def web_edit_profile(
 
     return RedirectResponse(
         url="/web/profile",
+        status_code=303
+    )
+
+@router.post("/articles/{article_id}/like")
+def web_like_article(
+    article_id: int,
+    request: Request,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    try:
+        crud.like_article(db, current_user.user_id, article_id)
+    except (ValueError, LookupError) as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        article = crud.get_article_by_id(db, article_id)
+        return JSONResponse({
+            "is_liked": True,
+            "likes_count": len(article.liked_by)
+        })
+
+    return RedirectResponse(
+        url=f"/web/articles/{article_id}",
+        status_code=303
+    )
+
+@router.post("/articles/{article_id}/unlike")
+def web_unlike_article(
+    article_id: int,
+    request: Request,
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    try:
+        crud.unlike_article(db, current_user.user_id, article_id)
+    except (ValueError, LookupError) as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        article = crud.get_article_by_id(db, article_id)
+        return JSONResponse({
+            "is_liked": False,
+            "likes_count": len(article.liked_by)
+        })
+
+    return RedirectResponse(
+        url=f"/web/articles/{article_id}",
         status_code=303
     )
