@@ -15,5 +15,28 @@
     <hr />
 
     <div>{{ article.content }}</div>
+
+    <h2>Теги</h2>
+
+    {% for tag in article.tags %}
+    <span>{{ tag.tag_name }}</span>
+    {% else %}
+    <p>У статьи нет тегов.</p>
+    {% endfor %}
+
+    <hr />
+
+    <h2>Похожие статьи</h2>
+
+    {% if similar_articles %} {% for similar in similar_articles %}
+    <div>
+      <a href="/web/articles/{{ similar.article_id }}?user_id={{ user_id }}">
+        {{ similar.article_title }}
+      </a>
+      <p>Общие лайки: {{ similar.common_likers }}</p>
+    </div>
+    {% endfor %} {% else %}
+    <p>Похожих статей пока нет.</p>
+    {% endif %}
   </body>
 </html>
