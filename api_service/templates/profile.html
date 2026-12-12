@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Личный кабинет – VectorNews</title>
+  </head>
+  <body>
+    <a href="/web/">← На главную</a>
+
+    <h1>Личный кабинет</h1>
+
+    <h2>Информация о пользователе</h2>
+
+    <p>Логин: {{ user.username }}</p>
+    <p>Email: {{ user.email }}</p>
+
+    <h2>Мои подписки</h2>
+
+    {% if subscriptions %} {% for tag, notification in subscriptions %}
+    <div>
+      <h3>{{ tag.tag_name }}</h3>
+
+      <p>
+        Уведомления: {% if notification %} Включены {% else %} Выключены {%
+        endif %}
+      </p>
+
+      <form action="/web/profile/notifications" method="post">
+        <input type="hidden" name="tag_id" value="{{ tag.tag_id }}" />
+
+        {% if notification %}
+        <input type="hidden" name="enabled" value="false" />
+        <button type="submit">Отключить уведомления</button>
+        {% else %}
+        <input type="hidden" name="enabled" value="true" />
+        <button type="submit">Включить уведомления</button>
+        {% endif %}
+      </form>
+
+      <form action="/web/profile/unsubscribe" method="post">
+        <input type="hidden" name="tag_id" value="{{ tag.tag_id }}" />
+        <button type="submit">Отписаться</button>
+      </form>
+    </div>
+    <hr />
+    {% endfor %} {% else %}
+    <p>У вас пока нет подписок.</p>
+    {% endif %}
+
+    <h2>Подписаться на тег</h2>
+
+    {% if available_tags %}
+    <form action="/web/profile/subscribe" method="post">
+      <select name="tag_id" required>
+        {% for tag in available_tags %}
+        <option value="{{ tag.tag_id }}">{{ tag.tag_name }}</option>
+        {% endfor %}
+      </select>
+
+      <button type="submit">Подписаться</button>
+    </form>
+    {% else %}
+    <p>Вы подписаны на все доступные теги.</p>
+    {% endif %}
+  </body>
+</html>

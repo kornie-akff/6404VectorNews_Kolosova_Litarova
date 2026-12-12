@@ -295,3 +295,83 @@ def web_delete_article(
         url="/web/",
         status_code=303
     )
+
+# Страница личного кабинета
+@router.get("/profile", response_class=HTMLResponse)
+def web_profile(
+    request: Request,
+    db: Session = Depends(get_db),
+    current_user=Depends(get_current_user)
+):
+    subscriptions = crud.get_user_notification_settings(
+        db, current_user.user_id
+    )
+
+    all_tags = crud.get_all_tags(db)
+
+    subscribed_tag_ids = {
+        tag.tag_id for tag, notification in subscriptions
+    }
+
+    available_tags = [
+        tag for tag in all_tags
+        if tag.tag_id not in subscribed_tag_ids
+    ]
+
+    return templates.TemplateResponse(
+        request=request,
+        name="profile.html",
+        context={
+            "user": current_user,
+            "subscriptions": subscriptions,
+            "available_tags": available_tags
+        }
+    )
+
+# Подписка на тег
+@router.post("/profile/subscribe")
+def web_subscribe_to_tag(
+    tag_id: int = Form(...),
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    try:
+        crud.subscribe_to_tag(db, current_user.user_id, tag_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    return RedirectResponse("/web/profile", status_code=303)
+
+# Отписка от тега
+@router.post("/profile/unsubscribe")
+def web_unsubscribe_from_tag(
+    tag_id: int = Form(...),
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    try:
+        crud.unsubscribe_from_tag(db, current_user.user_id, tag_id)
+    except LookupError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+    return RedirectResponse("/web/profile", status_code=303)
+
+# Изменение настройки уведомлений
+@router.post("/profile/notifications")
+def web_update_notifications(
+    tag_id: int = Form(...),
+    enabled: bool = Form(...),
+    current_user=Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    try:
+        crud.set_notification(
+            db,
+            current_user.user_id,
+            tag_id,
+            enabled
+        )
+    except LookupError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+    return RedirectResponse("/web/profile", status_code=303)
