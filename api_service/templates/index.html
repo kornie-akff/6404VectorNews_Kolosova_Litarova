@@ -28,6 +28,43 @@
     <hr />
     {% endfor %} {% else %}
     <p>Статей пока нет.</p>
+    {% endif %} {% if user_id %}
+
+    <div id="websocket-data" data-user-id="{{ user_id }}"></div>
+    <script>
+      const userId = document.getElementById("websocket-data").dataset.userId;
+      const socket = new WebSocket(
+        `ws://${window.location.hostname}:8001/ws/${userId}`,
+      );
+
+      socket.onopen = function () {
+        console.log("WebSocket подключен");
+      };
+
+      socket.onmessage = function (event) {
+        console.log("Получено уведомление:", event.data);
+
+        const data = JSON.parse(event.data);
+
+        if (data.type === "new_article") {
+          alert(data.message);
+
+          socket.send(
+            JSON.stringify({
+              status: "received",
+            }),
+          );
+        }
+      };
+
+      socket.onclose = function () {
+        console.log("WebSocket отключен");
+      };
+
+      socket.onerror = function (error) {
+        console.error("Ошибка WebSocket:", error);
+      };
+    </script>
     {% endif %}
   </body>
 

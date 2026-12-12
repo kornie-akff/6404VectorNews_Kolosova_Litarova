@@ -30,7 +30,8 @@ def web_home(
             "is_admin": (
                 current_user is not None
                 and current_user.role.role_name == "admin"
-            )
+            ),
+            "user_id": current_user.user_id if current_user else None
         }
     )
 
