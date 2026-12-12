@@ -135,7 +135,8 @@ def web_article_detail(
         name="article_detail.html",
         context={
             "article": article,
-            "similar_articles": similar_with_titles
+            "similar_articles": similar_with_titles,
+            "is_admin": current_user.role.role_name == "admin"
         }
     )
 
@@ -186,5 +187,95 @@ def web_logout(request: Request):
 
     return RedirectResponse(
         url="/web/login",
+        status_code=303
+    )
+
+@router.get("/articles/{article_id}/edit", response_class=HTMLResponse)
+def web_edit_article_page(
+    article_id: int,
+    request: Request,
+    db: Session = Depends(get_db),
+    admin=Depends(require_admin)
+):
+    try:
+        article = crud.get_article_by_id(db, article_id)
+    except (ValueError, LookupError) as e:
+        raise HTTPException(404, str(e))
+
+    tags = crud.get_all_tags(db)
+    selected_tag_ids = [tag.tag_id for tag in article.tags]
+
+    return templates.TemplateResponse(
+        request=request,
+        name="article_edit.html",
+        context={
+            "article": article,
+            "tags": tags,
+            "selected_tag_ids": selected_tag_ids,
+            "admin": admin
+        }
+    )
+
+@router.post("/articles/{article_id}/edit")
+def web_edit_article(
+    article_id: int,
+    request: Request,
+    article_title: str = Form(...),
+    content: str = Form(...),
+    tag_ids: list[int] = Form(default=[]),
+    new_tag: str = Form(default=""),
+    admin=Depends(require_admin),
+    db: Session = Depends(get_db)
+):
+    article = crud.get_article_by_id(db, article_id)
+
+    old_tag_ids = {tag.tag_id for tag in article.tags}
+
+    new_tag = new_tag.strip()
+
+    if new_tag:
+        try:
+            created_tag = crud.create_tag(db, new_tag)
+            tag_ids.append(created_tag.tag_id)
+        except ValueError as e:
+            tags = crud.get_all_tags(db)
+            return templates.TemplateResponse(
+                request=request,
+                name="article_edit.html",
+                context={
+                    "article": article,
+                    "tags": tags,
+                    "selected_tag_ids": old_tag_ids,
+                    "admin": admin,
+                    "error": str(e)
+                },
+                status_code=400
+            )
+
+    selected_tag_ids = set(tag_ids)
+
+    crud.update_article(
+        db,
+        article_id,
+        new_article_title=article_title,
+        new_content=content
+    )
+
+    # Удаляем теги, которые администратор снял
+    for tag_id in old_tag_ids - selected_tag_ids:
+        crud.remove_tag_from_article(db, article_id, tag_id)
+
+    # Добавляем новые выбранные теги
+    tags_to_add = selected_tag_ids - old_tag_ids
+
+    if tags_to_add:
+        crud.add_tags_to_article(
+            db,
+            article_id,
+            list(tags_to_add)
+        )
+
+    return RedirectResponse(
+        url=f"/web/articles/{article_id}",
         status_code=303
     )

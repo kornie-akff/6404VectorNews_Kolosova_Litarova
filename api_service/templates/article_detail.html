@@ -37,6 +37,12 @@
     </div>
     {% endfor %} {% else %}
     <p>Похожих статей пока нет.</p>
+    {% endif %} {% if is_admin %}
+    <p>
+      <a href="/web/articles/{{ article.article_id }}/edit">
+        Редактировать статью
+      </a>
+    </p>
     {% endif %}
   </body>
 </html>
