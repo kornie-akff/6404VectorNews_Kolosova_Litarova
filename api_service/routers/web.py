@@ -29,30 +29,56 @@ def web_home(request: Request, db: Session = Depends(get_db)):
 @router.get("/articles/create", response_class=HTMLResponse)
 def web_create_article_page(
     request: Request,
+    db: Session = Depends(get_db),
     admin=Depends(require_admin)
 ):
+    tags = crud.get_all_tags(db)
+
     return templates.TemplateResponse(
         request=request,
         name="article_create.html",
         context={
-            "admin": admin
+            "admin": admin,
+            "tags": tags
         }
     )
 
-
 @router.post("/articles/create")
 async def web_create_article(
+    request: Request,
     article_title: str = Form(...),
     content: str = Form(...),
+    tag_ids: list[int] = Form(default=[]),
+    new_tag: str = Form(default=""),
     admin=Depends(require_admin),
     db: Session = Depends(get_db)
 ):
+    # Если администратор указал новый тег — создаём его
+    new_tag = new_tag.strip()
+
+    if new_tag:
+        try:
+            created_tag = crud.create_tag(db, new_tag)
+            tag_ids.append(created_tag.tag_id)
+        except ValueError as e:
+            tags = crud.get_all_tags(db)
+            return templates.TemplateResponse(
+                request=request,
+                name="article_create.html",
+                context={
+                    "admin": admin,
+                    "tags": tags,
+                    "error": str(e)
+                },
+                status_code=400
+            )
+
     article = crud.create_article(
         db,
         article_title,
         content,
         author_id=admin.user_id,
-        tag_ids=[]
+        tag_ids=tag_ids
     )
 
     await publish_article_event(article.article_id)
@@ -61,7 +87,6 @@ async def web_create_article(
         url=f"/web/articles/{article.article_id}",
         status_code=303
     )
-
     
 @router.get("/articles/{article_id}", response_class=HTMLResponse)
 def web_article_detail(

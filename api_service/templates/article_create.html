@@ -9,6 +9,10 @@
 
     <h1>Создание статьи</h1>
 
+    {% if error %}
+    <p style="color: red">{{ error }}</p>
+    {% endif %}
+
     <form action="/web/articles/create" method="post">
       <label>Название статьи:</label>
       <br />
@@ -19,6 +23,24 @@
       <label>Содержание:</label>
       <br />
       <textarea name="content" rows="10" cols="60" required></textarea>
+
+      <br /><br />
+
+      <label>Выберите теги:</label>
+      <br />
+      <select name="tag_ids" multiple size="5">
+        {% for tag in tags %}
+        <option value="{{ tag.tag_id }}">{{ tag.tag_name }}</option>
+        {% endfor %}
+      </select>
+
+      <p>Для выбора нескольких тегов зажмите Ctrl.</p>
+
+      <br />
+
+      <label>Или создайте новый тег:</label>
+      <br />
+      <input type="text" name="new_tag" placeholder="Название нового тега" />
 
       <br /><br />
 
