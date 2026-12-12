@@ -22,3 +22,19 @@ def web_home(request: Request, db: Session = Depends(get_db)):
             "articles": articles
         }
     )
+
+@router.get("/articles/{article_id}", response_class=HTMLResponse)
+def web_article_detail(
+    article_id: int,
+    request: Request,
+    db: Session = Depends(get_db)
+):
+    article = crud.get_article_by_id(db, article_id)
+
+    return templates.TemplateResponse(
+        request=request,
+        name="article_detail.html",
+        context={
+            "article": article
+        }
+    )
