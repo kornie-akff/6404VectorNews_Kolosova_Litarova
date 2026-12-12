@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VectorNews</title>
+  </head>
+  <body>
+    <h1>VectorNews – новостной портал</h1>
+
+    <h2>Последние статьи</h2>
+
+    {% if articles %} {% for article in articles %}
+    <div>
+      <h3>{{ article.article_title }}</h3>
+      <p>{{ article.content[:200] }}...</p>
+      <a href="/web/articles/{{ article.article_id }}">Читать далее</a>
+    </div>
+    <hr />
+    {% endfor %} {% else %}
+    <p>Статей пока нет.</p>
+    {% endif %}
+  </body>
+</html>
