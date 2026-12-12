@@ -35,9 +35,10 @@ def web_create_article_page(
         request=request,
         name="article_create.html",
         context={
-            "user_id": admin.user_id
+            "admin": admin
         }
     )
+
 
 @router.post("/articles/create")
 async def web_create_article(
@@ -57,7 +58,7 @@ async def web_create_article(
     await publish_article_event(article.article_id)
 
     return RedirectResponse(
-        url=f"/web/articles/{article.article_id}?user_id={admin.user_id}",
+        url=f"/web/articles/{article.article_id}",
         status_code=303
     )
 
