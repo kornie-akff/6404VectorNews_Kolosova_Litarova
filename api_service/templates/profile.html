@@ -112,8 +112,34 @@
 
       <button type="submit">Подписаться</button>
     </form>
+
     {% else %}
     <p>Вы подписаны на все доступные теги.</p>
     {% endif %}
+
+    <div class="profile-section">
+      <h2>Понравившиеся статьи</h2>
+
+      {% if liked_articles %}
+      <div class="liked-articles">
+        {% for article in liked_articles %}
+        <div class="article-card">
+          <h3>
+            <a href="/web/articles/{{ article.article_id }}">
+              {{ article.article_title }}
+            </a>
+          </h3>
+
+          <p>
+            {{ article.content[:150] }} {% if article.content|length > 150
+            %}...{% endif %}
+          </p>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p>Пока нет понравившихся статей.</p>
+      {% endif %}
+    </div>
   </body>
 </html>

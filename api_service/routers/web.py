@@ -322,13 +322,16 @@ def web_profile(
         if tag.tag_id not in subscribed_tag_ids
     ]
 
+    liked_articles = crud.get_user_likes(db, current_user.user_id)
+
     return templates.TemplateResponse(
         request=request,
         name="profile.html",
         context={
             "user": current_user,
             "subscriptions": subscriptions,
-            "available_tags": available_tags
+            "available_tags": available_tags,
+            "liked_articles": liked_articles
         }
     )
 
