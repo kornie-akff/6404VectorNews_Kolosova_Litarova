@@ -2,8 +2,9 @@ from fastapi import APIRouter, Request, Depends, HTTPException, Form, Header
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
+from db.security import verify_password
 from db.models.associations import likes
-from api_service.dependencies import get_recommender, require_admin
+from api_service.dependencies import get_recommender, require_admin, get_current_user
 from db.connect import get_db
 from db import crud
 from notification_service.producer import publish_article_event
@@ -65,17 +66,12 @@ async def web_create_article(
 def web_article_detail(
     article_id: int,
     request: Request,
-    user_id: int,
     db: Session = Depends(get_db),
+    current_user=Depends(get_current_user),
     recommender=Depends(get_recommender)
 ):
     try:
         article = crud.get_article_by_id(db, article_id)
-        current_user = crud.get_user_by_id(db, user_id)
-
-        if not current_user.is_active:
-            raise HTTPException(403, "Пользователь деактивирован")
-
     except (ValueError, LookupError) as e:
         raise HTTPException(404, str(e))
 
@@ -85,10 +81,7 @@ def web_article_detail(
     ).all()
 
     likes_list = [
-        {
-            "user_id": row.user_id,
-            "article_id": row.article_id
-        }
+        {"user_id": row.user_id, "article_id": row.article_id}
         for row in all_likes_db
     ]
 
@@ -116,7 +109,56 @@ def web_article_detail(
         name="article_detail.html",
         context={
             "article": article,
-            "similar_articles": similar_with_titles,
-            "user_id": user_id
+            "similar_articles": similar_with_titles
         }
+    )
+
+@router.get("/login", response_class=HTMLResponse)
+def web_login_page(request: Request):
+    return templates.TemplateResponse(
+        request=request,
+        name="login.html",
+        context={}
+    )
+
+@router.post("/login")
+def web_login(
+    request: Request,
+    username: str = Form(...),
+    password: str = Form(...),
+    db: Session = Depends(get_db)
+):
+    user = crud.get_user_by_username(db, username)
+
+    if not user or not verify_password(password, user.password):
+        return templates.TemplateResponse(
+            request=request,
+            name="login.html",
+            context={"error": "Неверный логин или пароль"},
+            status_code=401
+        )
+
+    if not user.is_active:
+        return templates.TemplateResponse(
+            request=request,
+            name="login.html",
+            context={"error": "Пользователь деактивирован"},
+            status_code=403
+        )
+
+    request.session.clear()
+    request.session["user_id"] = user.user_id
+
+    return RedirectResponse(
+        url="/web/",
+        status_code=303
+    )
+
+@router.get("/logout")
+def web_logout(request: Request):
+    request.session.clear()
+
+    return RedirectResponse(
+        url="/web/login",
+        status_code=303
     )

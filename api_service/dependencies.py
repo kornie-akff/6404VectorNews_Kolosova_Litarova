@@ -1,25 +1,42 @@
 # dependencies.py
-from fastapi import Header, HTTPException, Depends
+from fastapi import Header, HTTPException, Depends, Request
 from sqlalchemy.orm import Session
 from db.connect import get_db
 from db import crud
 from grpc_service.client import get_similar_articles
 
 def get_current_user(
-    x_user_id: int = Header(..., description="ID текущего пользователя"),
+    request: Request,
+    x_user_id: int | None = Header(default=None),
     db: Session = Depends(get_db),
 ):
     """
-    аутентификация:
-    клиент передаёт заголовок X-User-Id: <user_id>.
+    Получение текущего пользователя:
+    REST API — через заголовок X-User-Id;
+    HTML — через сессию.
     """
+
+    user_id = x_user_id
+
+    if user_id is None:
+        user_id = request.session.get("user_id")
+
+    if user_id is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Необходимо авторизоваться"
+        )
+
     try:
-        user = crud.get_user_by_id(db, x_user_id)
+        user = crud.get_user_by_id(db, user_id)
     except LookupError as e:
         raise HTTPException(status_code=401, detail=str(e))
 
     if not user.is_active:
-        raise HTTPException(status_code=403, detail="Пользователь деактивирован")
+        raise HTTPException(
+            status_code=403,
+            detail="Пользователь деактивирован"
+        )
 
     return user
 

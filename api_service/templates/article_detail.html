@@ -30,7 +30,7 @@
 
     {% if similar_articles %} {% for similar in similar_articles %}
     <div>
-      <a href="/web/articles/{{ similar.article_id }}?user_id={{ user_id }}">
+      <a href="/web/articles/{{ similar.article_id }}">
         {{ similar.article_title }}
       </a>
       <p>Общие лайки: {{ similar.common_likers }}</p>
