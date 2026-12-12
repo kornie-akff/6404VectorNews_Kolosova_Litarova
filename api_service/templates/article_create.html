@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Создание статьи – VectorNews</title>
+  </head>
+  <body>
+    <a href="/web/">← На главную</a>
+
+    <h1>Создание статьи</h1>
+
+    <form action="/web/articles/create" method="post">
+      <input type="hidden" name="user_id" value="{{ user_id }}" />
+
+      <label>Название статьи:</label>
+      <br />
+      <input type="text" name="article_title" required />
+
+      <br /><br />
+
+      <label>Содержание:</label>
+      <br />
+      <textarea name="content" rows="10" cols="60" required></textarea>
+
+      <br /><br />
+
+      <button type="submit">Создать статью</button>
+    </form>
+  </body>
+</html>

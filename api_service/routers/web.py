@@ -1,11 +1,12 @@
-from fastapi import APIRouter, Request, Depends, HTTPException
-from fastapi.responses import HTMLResponse
+from fastapi import APIRouter, Request, Depends, HTTPException, Form, Header
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 from db.models.associations import likes
-from api_service.dependencies import get_recommender
+from api_service.dependencies import get_recommender, require_admin
 from db.connect import get_db
 from db import crud
+from notification_service.producer import publish_article_event
 
 router = APIRouter(prefix="/web", tags=["Web Interface"])
 
@@ -24,6 +25,42 @@ def web_home(request: Request, db: Session = Depends(get_db)):
         }
     )
 
+@router.get("/articles/create", response_class=HTMLResponse)
+def web_create_article_page(
+    request: Request,
+    admin=Depends(require_admin)
+):
+    return templates.TemplateResponse(
+        request=request,
+        name="article_create.html",
+        context={
+            "user_id": admin.user_id
+        }
+    )
+
+@router.post("/articles/create")
+async def web_create_article(
+    article_title: str = Form(...),
+    content: str = Form(...),
+    admin=Depends(require_admin),
+    db: Session = Depends(get_db)
+):
+    article = crud.create_article(
+        db,
+        article_title,
+        content,
+        author_id=admin.user_id,
+        tag_ids=[]
+    )
+
+    await publish_article_event(article.article_id)
+
+    return RedirectResponse(
+        url=f"/web/articles/{article.article_id}?user_id={admin.user_id}",
+        status_code=303
+    )
+
+    
 @router.get("/articles/{article_id}", response_class=HTMLResponse)
 def web_article_detail(
     article_id: int,
