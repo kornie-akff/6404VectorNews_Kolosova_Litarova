@@ -1,5 +1,5 @@
 import aio_pika
-import json
+import pickle
 
 RABBITMQ_URL = "amqp://guest:guest@localhost/"
 QUEUE_NAME = "article_events"
@@ -12,7 +12,7 @@ async def publish_article_event(article_id: int):
             channel = await connection.channel()
             await channel.default_exchange.publish(
                 aio_pika.Message(
-                    body=json.dumps({"article_id": article_id}).encode()
+                    body=pickle.dumps({"article_id": article_id})
                 ),
                 routing_key=QUEUE_NAME,
             )
