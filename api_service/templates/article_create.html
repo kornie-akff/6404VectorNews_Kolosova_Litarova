@@ -1,50 +1,44 @@
-<!doctype html>
-<html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Создание статьи – VectorNews</title>
-  </head>
-  <body>
-    <a href="/web/">← На главную</a>
+{% extends "base.html" %} {% block title %}Создание статьи – VectorNews{%
+endblock %} {% block content %}
+<a href="/web/">← На главную</a>
 
-    <h1>Создание статьи</h1>
+<h1>Создание статьи</h1>
 
-    {% if error %}
-    <p style="color: red">{{ error }}</p>
-    {% endif %}
+{% if error %}
+<p style="color: red">{{ error }}</p>
+{% endif %}
 
-    <form action="/web/articles/create" method="post">
-      <label>Название статьи:</label>
-      <br />
-      <input type="text" name="article_title" required />
+<form action="/web/articles/create" method="post">
+  <label>Название статьи:</label>
+  <br />
+  <input type="text" name="article_title" required />
 
-      <br /><br />
+  <br /><br />
 
-      <label>Содержание:</label>
-      <br />
-      <textarea name="content" rows="10" cols="60" required></textarea>
+  <label>Содержание:</label>
+  <br />
+  <textarea name="content" rows="10" cols="60" required></textarea>
 
-      <br /><br />
+  <br /><br />
 
-      <label>Выберите теги:</label>
-      <br />
-      <select name="tag_ids" multiple size="5">
-        {% for tag in tags %}
-        <option value="{{ tag.tag_id }}">{{ tag.tag_name }}</option>
-        {% endfor %}
-      </select>
+  <label>Выберите теги:</label>
+  <br />
+  <select name="tag_ids" multiple size="5">
+    {% for tag in tags %}
+    <option value="{{ tag.tag_id }}">{{ tag.tag_name }}</option>
+    {% endfor %}
+  </select>
 
-      <p>Для выбора нескольких тегов зажмите Ctrl.</p>
+  <p>Для выбора нескольких тегов зажмите Ctrl.</p>
 
-      <br />
+  <br />
 
-      <label>Или создайте новый тег:</label>
-      <br />
-      <input type="text" name="new_tag" placeholder="Название нового тега" />
+  <label>Или создайте новый тег:</label>
+  <br />
+  <input type="text" name="new_tag" placeholder="Название нового тега" />
 
-      <br /><br />
+  <br /><br />
 
-      <button type="submit">Создать статью</button>
-    </form>
-  </body>
-</html>
+  <button type="submit">Создать статью</button>
+</form>
+{% endblock %}

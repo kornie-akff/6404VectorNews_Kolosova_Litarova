@@ -1,70 +1,59 @@
-<!doctype html>
-<html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Редактирование статьи – VectorNews</title>
-  </head>
-  <body>
-    <a href="/web/">← На главную</a>
 
-    <h1>Редактирование статьи</h1>
+{% extends "base.html" %}
 
-    {% if error %}
-    <p style="color: red">{{ error }}</p>
-    {% endif %}
+{% block title %}Редактирование статьи – VectorNews{% endblock %}
 
-    <form action="/web/articles/{{ article.article_id }}/edit" method="post">
-      <label>Название статьи:</label>
-      <br />
-      <input
+{% block content %}
+<a href="/web/">← На главную</a>
+
+<h1>Редактирование статьи</h1>
+
+{% if error %}
+<p style="color: red">{{ error }}</p>
+{% endif %}
+
+<form action="/web/articles/{{ article.article_id }}/edit" method="post">
+    <label>Название статьи:</label>
+    <br />
+    <input
         type="text"
         name="article_title"
         value="{{ article.article_title }}"
         required
-      />
+    />
 
-      <br /><br />
+    <br /><br />
 
-      <label>Содержание:</label>
-      <br />
-      <textarea name="content" rows="10" cols="60" required>
-{{ article.content }}</textarea
-      >
+    <label>Содержание:</label>
+    <br />
+    <textarea name="content" rows="10" cols="60" required>{{ article.content }}</textarea>
 
-      <br /><br />
+    <br /><br />
 
-      <label>Теги статьи:</label>
-      <br />
+    <label>Теги статьи:</label>
+    <br />
 
-      <select name="tag_ids" multiple size="5">
+    <select name="tag_ids" multiple size="5">
         {% for tag in tags %}
         <option
-          value="{{ tag.tag_id }}"
-          {%
-          if
-          tag.tag_id
-          in
-          selected_tag_ids
-          %}selected{%
-          endif
-          %}
+            value="{{ tag.tag_id }}"
+            {% if tag.tag_id in selected_tag_ids %}selected{% endif %}
         >
-          {{ tag.tag_name }}
+            {{ tag.tag_name }}
         </option>
         {% endfor %}
-      </select>
+    </select>
 
-      <p>Для выбора нескольких тегов зажмите Ctrl.</p>
+    <p>Для выбора нескольких тегов зажмите Ctrl.</p>
 
-      <br />
+    <br />
 
-      <label>Добавить новый тег:</label>
-      <br />
-      <input type="text" name="new_tag" placeholder="Название нового тега" />
+    <label>Добавить новый тег:</label>
+    <br />
+    <input type="text" name="new_tag" placeholder="Название нового тега" />
 
-      <br /><br />
+    <br /><br />
 
-      <button type="submit">Сохранить изменения</button>
-    </form>
-  </body>
-</html>
+    <button type="submit">Сохранить изменения</button>
+</form>
+{% endblock %}

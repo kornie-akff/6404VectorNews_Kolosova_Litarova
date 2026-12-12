@@ -1,145 +1,129 @@
-<!doctype html>
-<html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Личный кабинет – VectorNews</title>
-  </head>
-  <body>
-    <a href="/web/">← На главную</a>
+{% extends "base.html" %} {% block title %}Личный кабинет – VectorNews{%
+endblock %} {% block content %}
+<a href="/web/">← На главную</a>
 
-    <h1>Личный кабинет</h1>
+<h1>Личный кабинет</h1>
 
-    <h2>Мой профиль</h2>
+<h2>Мой профиль</h2>
 
-    <div id="profile-info">
-      <p>Логин: {{ user.username }}</p>
-      <p>Email: {{ user.email }}</p>
+<div id="profile-info">
+  <p>Логин: {{ user.username }}</p>
+  <p>Email: {{ user.email }}</p>
 
-      <button type="button" onclick="showEditForm()">
-        Редактировать профиль
-      </button>
-    </div>
+  <button type="button" onclick="showEditForm()">Редактировать профиль</button>
+</div>
 
-    <div id="profile-edit" style="display: none">
-      <form action="/web/profile/edit" method="post">
-        <label>Логин:</label>
-        <br />
-        <input
-          type="text"
-          name="username"
-          value="{{ user.username }}"
-          required
-        />
+<div id="profile-edit" style="display: none">
+  <form action="/web/profile/edit" method="post">
+    <label>Логин:</label>
+    <br />
+    <input type="text" name="username" value="{{ user.username }}" required />
 
-        <br /><br />
+    <br /><br />
 
-        <label>Email:</label>
-        <br />
-        <input type="email" name="email" value="{{ user.email }}" required />
+    <label>Email:</label>
+    <br />
+    <input type="email" name="email" value="{{ user.email }}" required />
 
-        <br /><br />
+    <br /><br />
 
-        <label>Новый пароль:</label>
-        <br />
-        <input
-          type="password"
-          name="password"
-          placeholder="Оставьте пустым, если не меняете"
-        />
+    <label>Новый пароль:</label>
+    <br />
+    <input
+      type="password"
+      name="password"
+      placeholder="Оставьте пустым, если не меняете"
+    />
 
-        <br /><br />
+    <br /><br />
 
-        <button type="submit">Сохранить</button>
+    <button type="submit">Сохранить</button>
+    <button type="button" onclick="hideEditForm()">Отмена</button>
+  </form>
+</div>
 
-        <button type="button" onclick="hideEditForm()">Отмена</button>
-      </form>
-    </div>
+<h2>Мои подписки</h2>
 
-    <script>
-      function showEditForm() {
-        document.getElementById("profile-info").style.display = "none";
-        document.getElementById("profile-edit").style.display = "block";
-      }
+{% if subscriptions %} {% for tag, notification in subscriptions %}
+<div>
+  <h3>{{ tag.tag_name }}</h3>
 
-      function hideEditForm() {
-        document.getElementById("profile-edit").style.display = "none";
-        document.getElementById("profile-info").style.display = "block";
-      }
-    </script>
+  <p>
+    Уведомления: {% if notification %} Включены {% else %} Выключены {% endif %}
+  </p>
 
-    <h2>Мои подписки</h2>
+  <form action="/web/profile/notifications" method="post">
+    <input type="hidden" name="tag_id" value="{{ tag.tag_id }}" />
 
-    {% if subscriptions %} {% for tag, notification in subscriptions %}
-    <div>
-      <h3>{{ tag.tag_name }}</h3>
+    {% if notification %}
+    <input type="hidden" name="enabled" value="false" />
+    <button type="submit">Отключить уведомления</button>
+    {% else %}
+    <input type="hidden" name="enabled" value="true" />
+    <button type="submit">Включить уведомления</button>
+    {% endif %}
+  </form>
+
+  <form action="/web/profile/unsubscribe" method="post">
+    <input type="hidden" name="tag_id" value="{{ tag.tag_id }}" />
+    <button type="submit">Отписаться</button>
+  </form>
+</div>
+<hr />
+{% endfor %} {% else %}
+<p>У вас пока нет подписок.</p>
+{% endif %}
+
+<h2>Подписаться на тег</h2>
+
+{% if available_tags %}
+<form action="/web/profile/subscribe" method="post">
+  <select name="tag_id" required>
+    {% for tag in available_tags %}
+    <option value="{{ tag.tag_id }}">{{ tag.tag_name }}</option>
+    {% endfor %}
+  </select>
+
+  <button type="submit">Подписаться</button>
+</form>
+{% else %}
+<p>Вы подписаны на все доступные теги.</p>
+{% endif %}
+
+<div class="profile-section">
+  <h2>Понравившиеся статьи</h2>
+
+  {% if liked_articles %}
+  <div class="liked-articles">
+    {% for article in liked_articles %}
+    <div class="article-card">
+      <h3>
+        <a href="/web/articles/{{ article.article_id }}">
+          {{ article.article_title }}
+        </a>
+      </h3>
 
       <p>
-        Уведомления: {% if notification %} Включены {% else %} Выключены {%
+        {{ article.content[:150] }} {% if article.content|length > 150 %}...{%
         endif %}
       </p>
-
-      <form action="/web/profile/notifications" method="post">
-        <input type="hidden" name="tag_id" value="{{ tag.tag_id }}" />
-
-        {% if notification %}
-        <input type="hidden" name="enabled" value="false" />
-        <button type="submit">Отключить уведомления</button>
-        {% else %}
-        <input type="hidden" name="enabled" value="true" />
-        <button type="submit">Включить уведомления</button>
-        {% endif %}
-      </form>
-
-      <form action="/web/profile/unsubscribe" method="post">
-        <input type="hidden" name="tag_id" value="{{ tag.tag_id }}" />
-        <button type="submit">Отписаться</button>
-      </form>
     </div>
-    <hr />
-    {% endfor %} {% else %}
-    <p>У вас пока нет подписок.</p>
-    {% endif %}
+    {% endfor %}
+  </div>
+  {% else %}
+  <p>Пока нет понравившихся статей.</p>
+  {% endif %}
+</div>
+{% endblock %} {% block scripts %}
+<script>
+  function showEditForm() {
+    document.getElementById("profile-info").style.display = "none";
+    document.getElementById("profile-edit").style.display = "block";
+  }
 
-    <h2>Подписаться на тег</h2>
-
-    {% if available_tags %}
-    <form action="/web/profile/subscribe" method="post">
-      <select name="tag_id" required>
-        {% for tag in available_tags %}
-        <option value="{{ tag.tag_id }}">{{ tag.tag_name }}</option>
-        {% endfor %}
-      </select>
-
-      <button type="submit">Подписаться</button>
-    </form>
-
-    {% else %}
-    <p>Вы подписаны на все доступные теги.</p>
-    {% endif %}
-
-    <div class="profile-section">
-      <h2>Понравившиеся статьи</h2>
-
-      {% if liked_articles %}
-      <div class="liked-articles">
-        {% for article in liked_articles %}
-        <div class="article-card">
-          <h3>
-            <a href="/web/articles/{{ article.article_id }}">
-              {{ article.article_title }}
-            </a>
-          </h3>
-
-          <p>
-            {{ article.content[:150] }} {% if article.content|length > 150
-            %}...{% endif %}
-          </p>
-        </div>
-        {% endfor %}
-      </div>
-      {% else %}
-      <p>Пока нет понравившихся статей.</p>
-      {% endif %}
-    </div>
-  </body>
-</html>
+  function hideEditForm() {
+    document.getElementById("profile-edit").style.display = "none";
+    document.getElementById("profile-info").style.display = "block";
+  }
+</script>
+{% endblock %}

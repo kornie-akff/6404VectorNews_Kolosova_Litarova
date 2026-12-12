@@ -48,7 +48,8 @@ def web_create_article_page(
         name="article_create.html",
         context={
             "admin": admin,
-            "tags": tags
+            "tags": tags,
+            "user_id": admin.user_id
         }
     )
 
@@ -77,6 +78,7 @@ async def web_create_article(
                 context={
                     "admin": admin,
                     "tags": tags,
+                    "user_id": admin.user_id,
                     "error": str(e)
                 },
                 status_code=400
@@ -149,7 +151,8 @@ def web_article_detail(
             "is_liked": is_liked,
             "likes_count": likes_count,
             "similar_articles": similar_with_titles,
-            "is_admin": current_user.role.role_name == "admin"
+            "is_admin": current_user.role.role_name == "admin",
+            "user_id": current_user.user_id
         }
     )
 
@@ -158,7 +161,7 @@ def web_login_page(request: Request):
     return templates.TemplateResponse(
         request=request,
         name="login.html",
-        context={}
+        context={"user_id": None}
     )
 
 @router.post("/login")
@@ -174,7 +177,7 @@ def web_login(
         return templates.TemplateResponse(
             request=request,
             name="login.html",
-            context={"error": "Неверный логин или пароль"},
+            context={"error": "Неверный логин или пароль", "user_id": None},
             status_code=401
         )
 
@@ -182,7 +185,7 @@ def web_login(
         return templates.TemplateResponse(
             request=request,
             name="login.html",
-            context={"error": "Пользователь деактивирован"},
+            context={"error": "Пользователь деактивирован", "user_id": None},
             status_code=403
         )
 
@@ -225,7 +228,8 @@ def web_edit_article_page(
             "article": article,
             "tags": tags,
             "selected_tag_ids": selected_tag_ids,
-            "admin": admin
+            "admin": admin,
+            "user_id": admin.user_id
         }
     )
 
@@ -260,6 +264,7 @@ def web_edit_article(
                     "tags": tags,
                     "selected_tag_ids": old_tag_ids,
                     "admin": admin,
+                    "user_id": admin.user_id,
                     "error": str(e)
                 },
                 status_code=400
@@ -343,7 +348,8 @@ def web_profile(
             "user": current_user,
             "subscriptions": subscriptions,
             "available_tags": available_tags,
-            "liked_articles": liked_articles
+            "liked_articles": liked_articles,
+            "user_id": current_user.user_id
         }
     )
 

@@ -1,113 +1,105 @@
-<!doctype html>
-<html lang="ru">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>{{ article.article_title }} – VectorNews</title>
-  </head>
-  <body>
-    <a href="/web/">← На главную</a>
+{% extends "base.html" %} {% block title %}{{ article.article_title }} –
+VectorNews{% endblock %} {% block content %}
+<a href="/web/">← На главную</a>
 
-    <h1>{{ article.article_title }}</h1>
+<h1>{{ article.article_title }}</h1>
 
-    <p>Дата публикации: {{ article.created_time }}</p>
+<p>Дата публикации: {{ article.created_time }}</p>
 
-    <hr />
+<hr />
 
-    <div>{{ article.content }}</div>
+<div>{{ article.content }}</div>
 
-    <h2>Теги</h2>
+<h2>Теги</h2>
 
-    {% for tag in article.tags %}
-    <span>{{ tag.tag_name }}</span>
-    {% else %}
-    <p>У статьи нет тегов.</p>
-    {% endfor %}
+{% for tag in article.tags %}
+<span>{{ tag.tag_name }}</span>
+{% else %}
+<p>У статьи нет тегов.</p>
+{% endfor %}
 
-    <hr />
+<hr />
 
-    <div id="likes-section">
-      <p>Лайки: <span id="likes-count">{{ likes_count }}</span></p>
+<div id="likes-section">
+  <p>Лайки: <span id="likes-count">{{ likes_count }}</span></p>
 
-      <form
-        id="like-form"
-        action="/web/articles/{{ article.article_id }}/{{ 'unlike' if is_liked else 'like' }}"
-        method="post"
-      >
-        <button type="submit" id="like-button">
-          {{ 'Убрать лайк' if is_liked else 'Нравится' }}
-        </button>
-      </form>
-    </div>
+  <form
+    id="like-form"
+    action="/web/articles/{{ article.article_id }}/{{ 'unlike' if is_liked else 'like' }}"
+    method="post"
+  >
+    <button type="submit" id="like-button">
+      {{ 'Убрать лайк' if is_liked else 'Нравится' }}
+    </button>
+  </form>
+</div>
 
-    <h2>Похожие статьи</h2>
+<h2>Похожие статьи</h2>
 
-    {% if similar_articles %} {% for similar in similar_articles %}
-    <div>
-      <a href="/web/articles/{{ similar.article_id }}">
-        {{ similar.article_title }}
-      </a>
-      <p>Общие лайки: {{ similar.common_likers }}</p>
-    </div>
-    {% endfor %} {% else %}
-    <p>Похожих статей пока нет.</p>
-    {% endif %} {% if is_admin %}
-    <p>
-      <a href="/web/articles/{{ article.article_id }}/edit">
-        Редактировать статью
-      </a>
-    </p>
-    {% endif %} {% if is_admin %}
-    <form
-      action="/web/articles/{{ article.article_id }}/delete"
-      method="post"
-      onsubmit="return confirm('Вы действительно хотите удалить эту статью?');"
-    >
-      <button type="submit">Удалить статью</button>
-    </form>
-    {% endif %}
+{% if similar_articles %} {% for similar in similar_articles %}
+<div>
+  <a href="/web/articles/{{ similar.article_id }}">
+    {{ similar.article_title }}
+  </a>
+  <p>Общие лайки: {{ similar.common_likers }}</p>
+</div>
+{% endfor %} {% else %}
+<p>Похожих статей пока нет.</p>
+{% endif %} {% if is_admin %}
+<p>
+  <a href="/web/articles/{{ article.article_id }}/edit">
+    Редактировать статью
+  </a>
+</p>
 
-    <script>
-      document
-        .getElementById("like-form")
-        .addEventListener("submit", async function (event) {
-          event.preventDefault();
+<form
+  action="/web/articles/{{ article.article_id }}/delete"
+  method="post"
+  onsubmit="return confirm('Вы действительно хотите удалить эту статью?');"
+>
+  <button type="submit">Удалить статью</button>
+</form>
+{% endif %} {% endblock %} {% block scripts %}
+<script>
+  document
+    .getElementById("like-form")
+    .addEventListener("submit", async function (event) {
+      event.preventDefault();
 
-          const form = this;
-          const button = document.getElementById("like-button");
-          const count = document.getElementById("likes-count");
+      const form = this;
+      const button = document.getElementById("like-button");
+      const count = document.getElementById("likes-count");
 
-          button.disabled = true;
+      button.disabled = true;
 
-          try {
-            const response = await fetch(form.action, {
-              method: "POST",
-              headers: {
-                "X-Requested-With": "XMLHttpRequest",
-              },
-            });
-
-            if (!response.ok) {
-              throw new Error("Ошибка при изменении лайка");
-            }
-
-            const data = await response.json();
-
-            count.textContent = data.likes_count;
-
-            if (data.is_liked) {
-              form.action = form.action.replace("/like", "/unlike");
-              button.textContent = "Убрать лайк";
-            } else {
-              form.action = form.action.replace("/unlike", "/like");
-              button.textContent = "Нравится";
-            }
-          } catch (error) {
-            alert(error.message);
-          } finally {
-            button.disabled = false;
-          }
+      try {
+        const response = await fetch(form.action, {
+          method: "POST",
+          headers: {
+            "X-Requested-With": "XMLHttpRequest",
+          },
         });
-    </script>
-  </body>
-</html>
+
+        if (!response.ok) {
+          throw new Error("Ошибка при изменении лайка");
+        }
+
+        const data = await response.json();
+
+        count.textContent = data.likes_count;
+
+        if (data.is_liked) {
+          form.action = form.action.replace("/like", "/unlike");
+          button.textContent = "Убрать лайк";
+        } else {
+          form.action = form.action.replace("/unlike", "/like");
+          button.textContent = "Нравится";
+        }
+      } catch (error) {
+        alert(error.message);
+      } finally {
+        button.disabled = false;
+      }
+    });
+</script>
+{% endblock %}
