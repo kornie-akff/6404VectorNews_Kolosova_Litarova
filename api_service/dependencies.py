@@ -3,7 +3,6 @@ from fastapi import Header, HTTPException, Depends
 from sqlalchemy.orm import Session
 from db.connect import get_db
 from db import crud
-
 from grpc_service.client import get_similar_articles
 
 def get_current_user(

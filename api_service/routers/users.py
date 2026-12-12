@@ -2,8 +2,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from db.connect import get_db
 from db import crud
-from dependencies import require_admin, get_current_user
-import schemas
+from api_service.dependencies import require_admin, get_current_user
+import api_service.schemas as schemas
 
 router = APIRouter(prefix="/users", tags=["users"])
 
