@@ -40,6 +40,24 @@ def get_current_user(
 
     return user
 
+def get_web_user(
+    request: Request,
+    db: Session = Depends(get_db)
+):
+    user_id = request.session.get("user_id")
+
+    if user_id is None:
+        return None
+
+    try:
+        user = crud.get_user_by_id(db, user_id)
+    except LookupError:
+        return None
+
+    if not user.is_active:
+        return None
+
+    return user
 
 def require_admin(user=Depends(get_current_user)):
     """Проверка роли admin. Используется как зависимость в эндпоинтах."""

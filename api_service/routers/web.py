@@ -4,7 +4,7 @@ from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 from db.security import verify_password
 from db.models.associations import likes
-from api_service.dependencies import get_recommender, require_admin, get_current_user
+from api_service.dependencies import get_recommender, require_admin, get_current_user, get_web_user
 from db.connect import get_db
 from db import crud
 from notification_service.producer import publish_article_event
@@ -305,8 +305,11 @@ def web_delete_article(
 def web_profile(
     request: Request,
     db: Session = Depends(get_db),
-    current_user=Depends(get_current_user)
+    current_user=Depends(get_web_user)
 ):
+    if current_user is None:
+        return RedirectResponse(url="/web/login", status_code=303)
+    
     subscriptions = crud.get_user_notification_settings(
         db, current_user.user_id
     )
