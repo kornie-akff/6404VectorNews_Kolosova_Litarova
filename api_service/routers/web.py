@@ -279,3 +279,19 @@ def web_edit_article(
         url=f"/web/articles/{article_id}",
         status_code=303
     )
+
+@router.post("/articles/{article_id}/delete")
+def web_delete_article(
+    article_id: int,
+    admin=Depends(require_admin),
+    db: Session = Depends(get_db)
+):
+    try:
+        crud.delete_article(db, article_id)
+    except (ValueError, LookupError) as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+    return RedirectResponse(
+        url="/web/",
+        status_code=303
+    )

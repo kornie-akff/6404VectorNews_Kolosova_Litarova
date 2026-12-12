@@ -43,6 +43,14 @@
         Редактировать статью
       </a>
     </p>
+    {% endif %} {% if is_admin %}
+    <form
+      action="/web/articles/{{ article.article_id }}/delete"
+      method="post"
+      onsubmit="return confirm('Вы действительно хотите удалить эту статью?');"
+    >
+      <button type="submit">Удалить статью</button>
+    </form>
     {% endif %}
   </body>
 </html>
