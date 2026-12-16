@@ -1,7 +1,7 @@
 from pydantic import BaseModel, Field
 from datetime import datetime
 from typing import List
-from schemas.tag import TagOut
+from api_service.schemas.tag import TagOut
 
 class ArticleBase(BaseModel):
     article_title: str = Field(..., max_length=255)

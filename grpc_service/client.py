@@ -4,7 +4,10 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from proto import recommendation_pb2 as pb2
 from proto import recommendation_pb2_grpc as pb2_grpc
 
-_channel = grpc.insecure_channel("127.0.0.1:50051")
+GRPC_HOST = os.getenv("GRPC_HOST", "localhost")
+GRPC_PORT = os.getenv("GRPC_PORT", "50051")
+
+_channel = grpc.insecure_channel(f"{GRPC_HOST}:{GRPC_PORT}")
 _stub = pb2_grpc.RecommendationServiceStub(_channel)
 
 def get_similar_articles(target_article_id: int, all_likes: list, current_user_id: int):
@@ -21,11 +24,11 @@ def get_similar_articles(target_article_id: int, all_likes: list, current_user_i
         stream = _stub.GetRecommendedArticles(request)
         for a in stream:
             response.append({"article_id": a.article_id, "score": a.score})
+        return response
+    
     except grpc.RpcError as e:
         if e.code() == grpc.StatusCode.UNIMPLEMENTED:
             print("Method not implemented!")
         if e.code() == grpc.StatusCode.UNAVAILABLE:
             print("Service unavsilible!")       
         return []
-
-    return response

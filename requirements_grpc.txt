@@ -1,0 +1,7 @@
+SQLAlchemy==2.1.1
+psycopg2-binary==2.9.13
+grpcio==1.85.4
+grpcio-tools==1.85.4
+protobuf==7.36.2
+aio-pika==10.2.3
+python-dotenv==1.2.4

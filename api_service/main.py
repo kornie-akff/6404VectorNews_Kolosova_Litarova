@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from routers import auth, users, articles, tags, m2m
+from api_service.routers import articles, auth, m2m, tags, users
 
 app = FastAPI(title="Новостной портал", version="1.0")
 

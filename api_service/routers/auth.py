@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from db.connect import get_db
 from db import crud
 from db.security import verify_password
-import schemas
+import api_service.schemas as schemas
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 

@@ -3,11 +3,11 @@ from sqlalchemy.orm import Session
 from db.connect import get_db
 from db import crud
 from db.models.associations import likes
-from dependencies import get_current_user, require_admin
-import schemas
+from api_service.dependencies import get_current_user, require_admin
+import api_service.schemas as schemas
 from notification_service.producer import publish_article_event
 
-from dependencies import get_recommender
+from api_service.dependencies import get_recommender
 
 router = APIRouter(prefix="/articles", tags=["articles"])
 

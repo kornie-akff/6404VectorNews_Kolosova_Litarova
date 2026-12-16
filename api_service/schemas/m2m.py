@@ -1,5 +1,5 @@
 from pydantic import BaseModel
-from schemas.tag import TagOut
+from api_service.schemas.tag import TagOut
 
 class TagSubscriptionOut(BaseModel):
     tag: TagOut

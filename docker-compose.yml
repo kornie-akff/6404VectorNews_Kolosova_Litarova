@@ -1,0 +1,102 @@
+services:
+  db:
+    image: postgres:16
+    container_name: vector_news_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - back
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: vector_news_rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - front
+
+  grpc-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.grpc
+    container_name: vector_news_grpc
+    restart: unless-stopped
+    env_file:
+      - .env
+    expose:
+      - "50051"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - back
+
+  api-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    container_name: vector_news_api
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      grpc-service:
+        condition: service_started
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - back
+      - front
+
+  notification-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.notification
+    container_name: vector_news_notification
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "8001:8001"
+    depends_on:
+      db:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - front
+
+volumes:
+  postgres_data:
+
+networks:
+  back:
+    driver: bridge
+  front:
+    driver: bridge

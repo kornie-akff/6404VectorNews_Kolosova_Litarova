@@ -1,7 +1,8 @@
 import aio_pika
 import pickle
+import os
 
-RABBITMQ_URL = "amqp://guest:guest@localhost/"
+RABBITMQ_URL = os.getenv("RABBITMQ_URL")
 QUEUE_NAME = "article_events"
 
 async def publish_article_event(article_id: int):
