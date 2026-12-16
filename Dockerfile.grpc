@@ -1,0 +1,15 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
+
+COPY requirements_grpc.txt .
+RUN pip install --no-cache-dir -r requirements_grpc.txt
+
+COPY /grpc_service/ ./grpc_service/
+
+EXPOSE 50051
+
+CMD ["python", "-m", "grpc_service.server"]
