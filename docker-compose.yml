@@ -16,6 +16,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    networks:
+      - back
 
   rabbitmq:
     image: rabbitmq:3-management
@@ -32,6 +34,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    networks:
+      - front
 
   grpc-service:
     build:
@@ -46,6 +50,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    networks:
+      - back
 
   api-service:
     build:
@@ -64,6 +70,9 @@ services:
         condition: service_started
       rabbitmq:
         condition: service_healthy
+    networks:
+      - back
+      - front
 
   notification-service:
     build:
@@ -80,6 +89,14 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+    networks:
+      - front
 
 volumes:
   postgres_data:
+
+networks:
+  back:
+    driver: bridge
+  front:
+    driver: bridge
