@@ -5,10 +5,10 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
-COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+COPY requirements_notification.txt .
+RUN pip install --no-cache-dir -r requirements_notification.txt
 
-COPY . .
+COPY notification_service/ ./notification_service/
 
 EXPOSE 8001
 
