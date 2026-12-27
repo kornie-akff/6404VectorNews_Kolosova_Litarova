@@ -39,16 +39,23 @@
 1. Клонировать репозиторий:
 
    ```bash
-   git clone -b LR6 https://github.com/kornie-akff/6404VectorNews_Kolosova_Litarova.git
+   git clone https://github.com/kornie-akff/6404VectorNews_Kolosova_Litarova.git
    cd 6404VectorNews_Kolosova_Litarova
    ```
 
 2. Настроить необходимые переменные окружения в `.env`
 
-3. Собрать и запустить приложение:
+3. Инициализировать базу данных:
 
    ```bash
-   docker compose up --build
+   docker compose up -d db
+   python -m script.init_db
+   ```
+
+4. Собрать и запустить приложение целиком:
+
+   ```bash
+   docker compose up --build -d
    ```
 
 ## Authors
