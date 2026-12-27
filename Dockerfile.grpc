@@ -9,6 +9,7 @@ COPY requirements_grpc.txt .
 RUN pip install --no-cache-dir -r requirements_grpc.txt
 
 COPY grpc_service/ ./grpc_service/
+COPY proto/ ./proto/
 
 EXPOSE 50051
 

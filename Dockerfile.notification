@@ -9,6 +9,7 @@ COPY requirements_notification.txt .
 RUN pip install --no-cache-dir -r requirements_notification.txt
 
 COPY notification_service/ ./notification_service/
+COPY db/ ./db/
 
 EXPOSE 8001
 

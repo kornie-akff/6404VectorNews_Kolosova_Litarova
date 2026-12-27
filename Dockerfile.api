@@ -9,6 +9,10 @@ COPY requirements_api.txt .
 RUN pip install --no-cache-dir -r requirements_api.txt
 
 COPY api_service/ ./api_service/
+COPY db/ ./db/
+COPY grpc_service/ ./grpc_service/
+COPY notification_service/ ./notification_service/
+COPY proto/ ./proto/
 
 EXPOSE 8000
 

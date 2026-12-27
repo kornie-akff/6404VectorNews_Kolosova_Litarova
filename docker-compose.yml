@@ -63,6 +63,8 @@ services:
       - .env
     ports:
       - "8000:8000"
+    volumes:
+      - ./api_service:/app/api_service
     depends_on:
       db:
         condition: service_healthy
@@ -90,6 +92,7 @@ services:
       rabbitmq:
         condition: service_healthy
     networks:
+      - back
       - front
 
 volumes:
